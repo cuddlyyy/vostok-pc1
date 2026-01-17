@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - VOSTOK PC</title>
+    <style>
+        :root {
+            --neon-green: #00ff9d;
+            --neon-cyan: #00f3ff;
+            --dark-0: #000000;
+            --dark-1: #0a0a0a;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--dark-0);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 2px solid var(--neon-green);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 50px rgba(0, 255, 157, 0.2);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(0, 255, 157, 0.2);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            color: #ccc;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            color: var(--neon-green);
+            position: relative;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-green);
+        }
+        
+        .form { display: none; }
+        .form.active { display: block; }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+            border: none;
+            border-radius: 10px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .back-link a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo">
+            <div class="logo-text">VOSTOK PC</div>
+            <div style="color: #ccc;">Войдите в свой аккаунт</div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('login')">Вход</div>
+            <div class="tab" onclick="showTab('register')">Регистрация</div>
+        </div>
+        
+        <!-- Форма входа -->
+        <form id="loginForm" class="form active" onsubmit="login(event)">
+            <input type="email" class="form-input" placeholder="Email" id="loginEmail" required>
+            <input type="password" class="form-input" placeholder="Пароль" id="loginPassword" required>
+            <button type="submit" class="btn">Войти</button>
+        </form>
+        
+        <!-- Форма регистрации -->
+        <form id="registerForm" class="form" onsubmit="register(event)">
+            <input type="text" class="form-input" placeholder="Имя" id="registerName" required>
+            <input type="email" class="form-input" placeholder="Email" id="registerEmail" required>
+            <input type="password" class="form-input" placeholder="Пароль" id="registerPassword" required minlength="6">
+            <input type="password" class="form-input" placeholder="Подтвердите пароль" id="registerPasswordConfirm" required>
+            <button type="submit" class="btn">Зарегистрироваться</button>
+        </form>
+        
+        <div class="back-link">
+            <a href="index.html">← Вернуться на сайт</a>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://manxfdbdrdxkbmdkwxas.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hbnhmZGJkcmR4a2JtZGt3eGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzMDIzNjcsImV4cCI6MjA4Mzg3ODM2N30.uuYXEP6ucNmdTDA8cfflpUywSaMIUorSOb-Ui7vjSqc';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+            
+            document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+            document.getElementById(`${tab}Form`).classList.add('active');
+        }
+        
+        async function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                alert('✅ Успешный вход!');
+                window.location.href = 'index.html';
+            } catch (error) {
+                alert('❌ Неверный email или пароль');
+            }
+        }
+        
+        async function register(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirm = document.getElementById('registerPasswordConfirm').value;
+            
+            if (password !== confirm) {
+                alert('❌ Пароли не совпадают');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { name } }
+                });
+                
+                if (error) throw error;
+                alert('✅ Регистрация успешна! Проверьте email.');
+                showTab('login');
+            } catch (error) {
+                alert('❌ Ошибка: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOSTOK PC | Игровые компьютеры</title>
+    
+    <!-- Стили -->
+    <style>
+        :root {
+            --neon-green: #00ff9d;
+            --neon-yellow: #ffeb3b;
+            --dark-0: #000;
+            --dark-1: #0a0a0a;
+            --dark-2: #111;
+            --gradient: linear-gradient(135deg, var(--neon-green), var(--neon-yellow));
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--dark-1);
+            color: white;
+            line-height: 1.6;
+        }
+        
+        /* Хедер */
+        .header {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            background: rgba(10,10,10,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,255,157,0.1);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+        }
+        
+        .logo span { color: var(--neon-green); }
+        
+        .cart-btn {
+            position: relative;
+            background: rgba(0,255,157,0.1);
+            border: 1px solid rgba(0,255,157,0.3);
+            border-radius: 50%;
+            width: 45px; height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-green);
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px; right: -5px;
+            background: #ff3366;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 50%;
+            width: 20px; height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            color: black;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,255,157,0.5);
+        }
+        
+        /* Герой */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 20px 80px;
+            background: radial-gradient(circle at 50% 50%, rgba(0,255,157,0.1) 0%, transparent 50%);
+        }
+        
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, white, var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Карточки */
+        .configs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .config-card {
+            background: var(--dark-2);
+            border: 1px solid rgba(0,255,157,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+        
+        .config-card:hover {
+            border-color: var(--neon-green);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,157,0.3);
+        }
+        
+        .config-price {
+            font-size: 2.2rem;
+            color: var(--neon-green);
+            margin: 15px 0;
+        }
+        
+        /* Модалки */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: var(--dark-2);
+            border: 1px solid rgba(0,255,157,0.3);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: rgba(0,255,157,0.1);
+            border: 1px solid rgba(0,255,157,0.3);
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            color: var(--neon-green);
+            cursor: pointer;
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 100px; right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 3000;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid;
+        }
+        
+        .notification.success {
+            background: rgba(0,255,157,0.1);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Адаптив */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .configs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Хедер -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">VOSTOK<span>PC</span></div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div class="cart-btn" id="cartBtn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <div class="cart-count">0</div>
+                </div>
+                <button class="btn" onclick="openModal('loginModal')" style="background: transparent; border: 2px solid var(--neon-green); color: var(--neon-green); padding: 10px 20px;">
+                    <i class="fas fa-user"></i> Войти
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Герой -->
+    <section class="hero-section">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
+            <h1 class="hero-title">
+                СОБЕРИ СВОЮ<br>
+                <span style="color: var(--neon-yellow);">ЛЕГЕНДУ</span><br>
+                ДЛЯ ПОБЕД
+            </h1>
+            <p style="font-size: 1.2rem; color: #ccc; margin-bottom: 40px; max-width: 600px;">
+                Максимальная производительность в эксклюзивном дизайне.
+            </p>
+            <div class="configs-grid" id="configsGrid">
+                <!-- Сборки загружаются через JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Модалка корзины -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('cartModal')">✕</button>
+            <h2 style="margin-bottom: 30px; color: var(--neon-green);">
+                <i class="fas fa-shopping-cart"></i> Корзина
+            </h2>
+            <div id="cartItems" style="margin-bottom: 30px;"></div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.8rem; font-weight: 800; border-top: 2px solid var(--neon-green); padding-top: 20px;">
+                <span>ИТОГО:</span>
+                <span id="cartTotalPrice" style="color: var(--neon-green);">0 ₽</span>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 30px;" onclick="checkout()">
+                <i class="fas fa-credit-card"></i> ОФОРМИТЬ ЗАКАЗ
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка входа -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+            <h2 style="margin-bottom: 30px; color: var(--neon-green);">Вход</h2>
+            <form id="loginForm" style="margin-bottom: 20px;">
+                <input type="email" id="loginEmail" placeholder="Email" style="width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,255,157,0.3); border-radius: 10px; color: white;">
+                <input type="password" id="loginPassword" placeholder="Пароль" style="width: 100%; padding: 15px; margin-bottom: 20px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,255,157,0.3); border-radius: 10px; color: white;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">ВОЙТИ</button>
+            </form>
+            <p style="text-align: center; color: #ccc;">
+                Нет аккаунта? <a href="#" onclick="openModal('registerModal')" style="color: var(--neon-green);">Зарегистрироваться</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Подключаем Supabase и скрипт -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        // ===== НАСТРОЙКИ =====
+        const SUPABASE_URL = 'https://manxfdbdrdxkbmdkwxas.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hbnhmZGJkcmR4a2JtZGt3eGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzMDIzNjcsImV4cCI6MjA4Mzg3ODM2N30.uuYXEP6ucNmdTDA8cfflpUywSaMIUorSOb-Ui7vjSqc';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
+        let currentUser = null;
+        let cart = JSON.parse(localStorage.getItem('vostok_cart')) || [];
+        let allConfigs = [];
+        
+        // ===== ЗАГРУЗКА =====
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 VOSTOK PC запускается...');
+            await checkAuth();
+            await loadConfigs();
+            updateCartUI();
+            setupEventListeners();
+        });
+        
+        // ===== АВТОРИЗАЦИЯ =====
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) currentUser = session.user;
+        }
+        
+        async function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                
+                currentUser = data.user;
+                closeModal('loginModal');
+                showNotification('✅ Успешный вход!', 'success');
+                
+            } catch (error) {
+                showNotification('❌ Ошибка входа', 'error');
+            }
+        }
+        
+        // ===== ЗАГРУЗКА ДАННЫХ =====
+        async function loadConfigs() {
+            const { data, error } = await supabase
+                .from('configs')
+                .select('*')
+                .order('price');
+            
+            allConfigs = data || [];
+            renderConfigs(allConfigs);
+        }
+        
+        function renderConfigs(configs) {
+            const grid = document.getElementById('configsGrid');
+            grid.innerHTML = configs.map(config => `
+                <div class="config-card">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 10px;">${config.name}</h3>
+                    <div class="config-price">${config.price.toLocaleString('ru-RU')} ₽</div>
+                    <ul style="list-style: none; margin: 20px 0;">
+                        ${(config.specs || []).map(spec => `<li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ccc;">✓ ${spec}</li>`).join('')}
+                    </ul>
+                    <button class="btn btn-primary" onclick="addToCart(${config.id})" style="width: 100%;">
+                        <i class="fas fa-cart-plus"></i> В КОРЗИНУ
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // ===== КОРЗИНА =====
+        function addToCart(configId) {
+            const config = allConfigs.find(c => c.id === configId);
+            if (!config) return;
+            
+            const existing = cart.find(item => item.id === configId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    id: config.id,
+                    name: config.name,
+                    price: config.price,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('vostok_cart', JSON.stringify(cart));
+            updateCartUI();
+            showNotification(`✅ ${config.name} добавлен в корзину!`, 'success');
+        }
+        
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelector('.cart-count').textContent = totalItems;
+            
+            const container = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotalPrice');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#ccc;">Корзина пуста</p>';
+                totalEl.textContent = '0 ₽';
+                return;
+            }
+            
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            container.innerHTML = cart.map(item => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <div>
+                        <div style="font-weight:600;">${item.name}</div>
+                        <small style="color:var(--neon-green);">${item.price.toLocaleString()} ₽ × ${item.quantity}</small>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:700;">${(item.price * item.quantity).toLocaleString()} ₽</div>
+                        <button onclick="removeFromCart(${item.id})" style="background:transparent; border:1px solid #ff3366; color:#ff3366; padding:5px 10px; border-radius:5px; margin-top:5px; font-size:0.9rem;">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            totalEl.textContent = `${totalPrice.toLocaleString('ru-RU')} ₽`;
+        }
+        
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            localStorage.setItem('vostok_cart', JSON.stringify(cart));
+            updateCartUI();
+            showNotification('🗑️ Товар удален', 'info');
+        }
+        
+        // ===== ЗАКАЗ =====
+        async function checkout() {
+            if (cart.length === 0) {
+                showNotification('❌ Корзина пуста', 'error');
+                return;
+            }
+            
+            if (!currentUser) {
+                showNotification('❌ Войдите для оформления', 'error');
+                openModal('loginModal');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemsList = cart.map(item => 
+                `${item.name} × ${item.quantity} = ${(item.price * item.quantity).toLocaleString('ru-RU')} ₽`
+            ).join('\n');
+            
+            const message = `НОВЫЙ ЗАКАЗ VOSTOK PC\n\nТовары:\n${itemsList}\n\nИТОГО: ${total.toLocaleString('ru-RU')} ₽`;
+            const telegramUrl = `https://t.me/vostokpc_support?text=${encodeURIComponent(message)}`;
+            
+            window.open(telegramUrl, '_blank');
+            closeModal('cartModal');
+            showNotification('📱 Открываем Telegram...', 'info');
+        }
+        
+        // ===== ВСПОМОГАТЕЛЬНЫЕ =====
+        function setupEventListeners() {
+            document.getElementById('cartBtn').addEventListener('click', () => openModal('cartModal'));
+            document.getElementById('loginForm').addEventListener('submit', login);
+        }
+        
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        function showNotification(msg, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${msg}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+        
+        // Экспорт функций
+        window.addToCart = addToCart;
+        window.removeFromCart = removeFromCart;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.checkout = checkout;
+        window.login = login;
+    </script>
+</body>
+</html>
